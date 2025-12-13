@@ -1,0 +1,44 @@
+@baseUrl = http://localhost:13000
+@db = db1
+@schema = sales
+@table = customers
+
+###
+# 1️⃣ List databases
+GET {{baseUrl}}/databases
+
+###
+# 2️⃣ List schemas in a database
+GET {{baseUrl}}/schemas?database={{db}}
+
+###
+# 3️⃣ List tables in a schema
+GET {{baseUrl}}/tables?database={{db}}&schema={{schema}}
+
+###
+# 4️⃣ Preview table (SELECT * LIMIT 50)
+GET {{baseUrl}}/table-preview?database={{db}}&schema={{schema}}&table={{table}}
+
+###
+# 5️⃣ Run a custom SQL query
+POST {{baseUrl}}/query
+Content-Type: application/json
+
+{
+  "database": "{{db}}",
+  "sql": "SELECT id, name, email FROM sales.customers ORDER BY id LIMIT 10;"
+}
+
+###
+# 6️⃣ Intentional SQL error (test error handling)
+POST {{baseUrl}}/query
+Content-Type: application/json
+
+{
+  "database": "{{db}}",
+  "sql": "SELEC * FROM sales.customers;"
+}
+
+###
+# 7️⃣ Permission / missing table error
+GET {{baseUrl}}/table-preview?database={{db}}&schema={{schema}}&table=does_not_exist
