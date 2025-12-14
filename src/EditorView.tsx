@@ -16,6 +16,7 @@ export const EditorView = () => {
   const [selectedTable, setSelectedTable] = useState("");
 
   const [tableData, setTableData] = useState<TableData | null>(null);
+  const [sqlInput, setSQLInput] = useState("");
 
   const [activeDropdownId, setActiveDropdownId] = useState<string>();
 
@@ -50,6 +51,16 @@ export const EditorView = () => {
     setTableData({ columnHeaders: columns, rowData: rows });
   };
 
+  const handleSQLExecution = () => {
+    fetch(`http://localhost:13000/execute?database=${selectedDatabase}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ query: sqlInput }),
+    });
+  };
+
   useEffect(() => {
     fetchDatabases();
   }, []);
@@ -72,7 +83,6 @@ export const EditorView = () => {
             setSchemas([]);
             setSelectedSchema("");
             setSelectedTable("");
-            setTableData(null);
           }}
           label="Databases"
         />
@@ -88,7 +98,6 @@ export const EditorView = () => {
             fetchTables(option);
             setTables([]);
             setSelectedTable("");
-            setTableData(null);
           }}
           label="Schemas"
           disabled={!selectedDatabase}
@@ -108,28 +117,42 @@ export const EditorView = () => {
           disabled={!selectedSchema}
         />
       </div>
-      <h3>Query Input:</h3>
-      <div className="editor-container">
-        <textarea className="editor-textarea" />
-        <button>Execute</button>
+      <h3 className="mt-8">Query Input:</h3>
+      <div className="editor-container mb-8">
+        <textarea
+          className="w-[500px] border border-black field-sizing-content p-2"
+          value={sqlInput}
+          onChange={(e) => setSQLInput(e.target.value)}
+          disabled={!selectedDatabase}
+        />
+        <button onClick={handleSQLExecution} disabled={!selectedDatabase}>
+          Execute
+        </button>
       </div>
-      <h3>Results for {selectedTable} table:</h3>
-      <table>
-        <tr>
-          {tableData?.columnHeaders.map((header) => (
-            <th>{header}</th>
-          ))}
-        </tr>
-        {tableData?.rowData.map((row) => {
-          return (
+      {!tableData ? (
+        <p>Select a Table or execute a Query to see the results here</p>
+      ) : (
+        <>
+          <h3>Results for {selectedTable} table:</h3>
+
+          <table className="border border-black w-full mt-4">
             <tr>
-              {Object.values(row).map((data) => (
-                <td>{data}</td>
+              {tableData?.columnHeaders.map((header) => (
+                <th className="text-left pl-2">{header}</th>
               ))}
             </tr>
-          );
-        })}
-      </table>
+            {tableData?.rowData.map((row) => {
+              return (
+                <tr>
+                  {Object.values(row).map((data) => (
+                    <td className="pl-2">{data}</td>
+                  ))}
+                </tr>
+              );
+            })}
+          </table>
+        </>
+      )}
     </div>
   );
 };

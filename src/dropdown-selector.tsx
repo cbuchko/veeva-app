@@ -62,7 +62,7 @@ export const DropdownSelector = ({
       <h5>{label}</h5>
       <button
         className={classNames(
-          "border rounded-sm py-1 px-2 flex justify-between items-center cursor-pointer w-full",
+          "border border-black rounded-sm py-1 px-2 flex justify-between items-center cursor-pointer w-full",
           { outline: isOpen }
         )}
         onClick={() => (isOpen ? setActiveId() : setActiveId(id))}

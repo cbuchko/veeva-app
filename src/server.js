@@ -40,13 +40,13 @@ app.get("/schemas", async (req, res) => {
         AND schema_name != 'information_schema'
       ORDER BY schema_name;
     `);
-    console.log(result.rows);
 
     res.json(result.rows.map((r) => r.schema_name));
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
+
 app.get("/tables", async (req, res) => {
   const { database, schema } = req.query;
 
@@ -63,7 +63,6 @@ app.get("/tables", async (req, res) => {
       `,
       [schema]
     );
-    console.log(result.rows);
 
     res.json(result.rows.map((r) => r.table_name));
   } catch (err) {
@@ -96,13 +95,10 @@ app.get("/table-preview", async (req, res) => {
   }
 });
 
-app.post("/", (req, res) => {
-  const { name } = req.body;
-  res.status(200).send({ message: `YOUR KEYS WERE ${name}` });
-});
-
 app.post("/execute", async (req, res) => {
+  const { database } = req.query;
   const { query } = req.body;
+  const pool = getPool(database);
   try {
     await pool.query(query);
   } catch (err) {

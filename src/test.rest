@@ -21,24 +21,10 @@ GET {{baseUrl}}/table-preview?database={{db}}&schema={{schema}}&table={{table}}
 
 ###
 # 5️⃣ Run a custom SQL query
-POST {{baseUrl}}/query
+POST {{baseUrl}}/execute
 Content-Type: application/json
 
 {
   "database": "{{db}}",
   "sql": "SELECT id, name, email FROM sales.customers ORDER BY id LIMIT 10;"
 }
-
-###
-# 6️⃣ Intentional SQL error (test error handling)
-POST {{baseUrl}}/query
-Content-Type: application/json
-
-{
-  "database": "{{db}}",
-  "sql": "SELEC * FROM sales.customers;"
-}
-
-###
-# 7️⃣ Permission / missing table error
-GET {{baseUrl}}/table-preview?database={{db}}&schema={{schema}}&table=does_not_exist
